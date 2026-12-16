@@ -5,6 +5,7 @@
 | Version | Supported |
 | ------- | --------- |
 | `main`  | ✅ Active security patches |
+| `v1.0.0`| ✅ Current stable release  |
 | `< 1.0` | ❌ No longer supported |
 
 Only the latest commit on `main` receives security patches at this stage of the project. Pin to a specific commit SHA if you need a stable, audited snapshot.
