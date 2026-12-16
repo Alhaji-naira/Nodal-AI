@@ -23,6 +23,7 @@ const myTool = {
     param1: z.string(),
     param2: z.number().optional()
   }),
+  valueMoving: false, // true if the tool can move funds
   execute: async (input) => {
     // Your implementation
     return { result: 'success' };
@@ -33,7 +34,8 @@ const myTool = {
 ## Registering Tools
 
 ```typescript
-agent.registerTools([myTool]);
+agent.registerTool(myTool);
+await agent.run({ type: 'my_tool', payload: { param1: 'value' } });
 ```
 
 ## Tool Schemas
