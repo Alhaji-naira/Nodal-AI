@@ -174,6 +174,7 @@ All pull requests are automatically validated by GitHub Actions. The CI workflow
 | Job | Command | Requirement |
 |-----|---------|-------------|
 | **Build** | `npm run build` | TypeScript must compile with zero errors |
+| **Merge sanity** | `merge-sanity` job | No conflict markers, invalid JSON/TOML, or unparsable TypeScript |
 | **Lint** | `npm run lint` | ESLint must report zero errors |
 | **Test** | `npm run test:all` | All TypeScript and Rust tests must pass |
 | **Test Rust** | `cargo test` | Soroban contract tests must pass |
@@ -182,6 +183,8 @@ All pull requests are automatically validated by GitHub Actions. The CI workflow
 | **Audit Rust** | `cargo audit` | No Cargo dependency advisories |
 
 All jobs **must pass** before your PR can be merged. A PR with a failing `build` job (e.g. TypeScript type errors) cannot be merged regardless of approvals.
+
+If you change dependencies, regenerate `package-lock.json` with Node 22 (`rm package-lock.json && npm install`) and commit it with `package.json`. The `merge-sanity` job fails if either file is not valid JSON.
 
 ---
 
@@ -219,6 +222,7 @@ All of the following CI jobs **must** be added as required status checks and mus
 | CI job | Command | What it checks |
 |--------|---------|----------------|
 | `build` | `npm run build` | TypeScript compiles without errors (`tsc`) |
+| `merge-sanity` | `git grep` markers, JSON/TOML parse, `npx tsc --noEmit` | No conflict markers, invalid JSON/TOML, or unparsable TypeScript |
 | `lint` | `npm run lint` | ESLint passes for `backend/**/*.ts` and `tests/**/*.ts` |
 | `test` | `npm run test:all` | Full TypeScript + Rust test suites |
 | `test-rust` | `cargo test` | Soroban contract unit tests |
@@ -241,7 +245,7 @@ All of the following CI jobs **must** be added as required status checks and mus
    - ☑ **Require a pull request before merging**
    - ☑ **Require status checks to pass before merging**
      - ☑ **Require branches to be up to date before merging**
-     - Search for and add each job name: `build`, `lint`, `test`, `test-rust`, `lint-rust`, `audit-npm`, `audit-rust`
+     - Search for and add each job name: `build`, `merge-sanity`, `lint`, `test`, `test-rust`, `lint-rust`, `audit-npm`, `audit-rust`
    - ☑ **Dismiss stale pull request approvals when new commits are pushed**
 4. Click **Save changes**
 
