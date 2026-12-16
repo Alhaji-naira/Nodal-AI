@@ -1,3 +1,7 @@
+---
+description: "Create your first Nodal AI agent and run the MCP server."
+---
+
 # Quick Start
 
 ## Create Your First Agent

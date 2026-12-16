@@ -1,3 +1,7 @@
+---
+description: "Configure a Nodal AI agent."
+---
+
 # Agent Configuration
 
 ## Configuration Options

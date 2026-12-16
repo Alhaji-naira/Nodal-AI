@@ -1,3 +1,7 @@
+---
+description: "The Nodal AI security model."
+---
+
 # Security Model
 
 Nodal AI is designed with security as a primary concern.

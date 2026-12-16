@@ -1,3 +1,7 @@
+---
+description: "On-chain spending policy design for Nodal AI."
+---
+
 # Design Documentation
 
 This section contains in-depth design documents for Nodal AI's architecture and security features.

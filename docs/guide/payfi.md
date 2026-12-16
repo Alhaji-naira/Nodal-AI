@@ -1,3 +1,7 @@
+---
+description: "PayFi and the x402 payment standard in Nodal AI."
+---
+
 # PayFi & x402
 
 ## What is PayFi?
