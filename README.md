@@ -59,6 +59,13 @@ If you are new to the Stellar-specific terms used throughout the repo, see the [
 
 ---
 
+## Try it
+
+| Tutorial | Time | What you build |
+|----------|------|----------------|
+| [🔑 AI wallet with spending limits](./docs/tutorials/ai-wallet-with-spending-limits.md) | 10 min | Connect Claude Desktop to Nodal AI on Stellar testnet with per-asset caps and an approval gate |
+| [💸 Build a paid AI API with x402](./docs/tutorials/paid-ai-api-with-x402.md) | 30 min | Paywall an Express endpoint, add OpenAPI discoverability, and stream earnings on-chain |
+
 ## Prerequisites
 
 Before you begin, ensure you have the following installed:
