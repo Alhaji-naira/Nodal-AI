@@ -9,6 +9,7 @@ import { PayFiAgent, AgentTask, TaskType, VALUE_MOVING_TASK_TYPES } from './agen
 import { config } from './config';
 import { createLogger } from './utils/logger';
 import { getStorage } from './db/storage';
+import { recordAuditDecision } from './persistence';
 
 const log = createLogger('triggers');
 
@@ -137,6 +138,18 @@ function generateStorageChangeEventId(change: StorageChangeEvent): string {
   // Key hash is derived from the ledger key which uniquely identifies the storage entry
   const keyHash = change.keyXdr;
   return `storage_change:${change.keyLedgerKey?.contractId ?? 'unknown'}:${keyHash}`;
+}
+
+/**
+ * Record in the audit log that `trigger` fired for `eventId` and is about to
+ * run its task (#1022).
+ */
+function auditTriggerFired(triggerId: string, trigger: Trigger, eventId: string): void {
+  recordAuditDecision('trigger_fired', `trigger:${triggerId}`, {
+    taskType: trigger.task.type,
+    ...(trigger.task.correlationId ? { correlationId: trigger.task.correlationId } : {}),
+    detail: JSON.stringify({ triggerId, source: trigger.source, eventId }),
+  });
 }
 
 /**
@@ -271,6 +284,7 @@ export class TriggerManager {
         }
 
         log.info({ triggerId: id, eventId }, 'Trigger firing');
+        auditTriggerFired(id, trigger, eventId);
         await this.agent.run(trigger.task);
 
         // Update last fired
@@ -309,6 +323,7 @@ export class TriggerManager {
           if (!isNew) continue;
 
           log.info({ triggerId: id, eventId, contractId }, 'Trigger firing from contract event');
+          auditTriggerFired(id, trigger, eventId);
           await this.agent.run(trigger.task);
 
           // Update last fired
@@ -362,6 +377,7 @@ export class TriggerManager {
           if (!isNew) continue;
 
           log.info({ triggerId: id, eventId, contractId }, 'Trigger firing from storage change');
+          auditTriggerFired(id, trigger, eventId);
           await this.agent.run(trigger.task);
 
           // Update last fired
@@ -485,6 +501,7 @@ export class TriggerManager {
       if (!isNew) continue;
 
       log.info({ triggerId: trigger.id, eventId }, 'Contract event trigger firing');
+      auditTriggerFired(trigger.id, trigger, eventId);
       await this.agent.run(trigger.task);
 
       // Update last fired
@@ -516,6 +533,7 @@ export class TriggerManager {
       if (!isNew) continue;
 
       log.info({ triggerId: id, eventId }, 'Storage change trigger firing');
+      auditTriggerFired(id, trigger, eventId);
       await this.agent.run(trigger.task);
 
       // Update last fired

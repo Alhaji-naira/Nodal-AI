@@ -7,6 +7,7 @@
 
 import { PayFiAgent, AgentTask, AgentResult, Plan, VALUE_MOVING_TASK_TYPES } from './agent';
 import { createLogger } from './utils/logger';
+import { recordAuditDecision } from './persistence';
 
 /**
  * Structured result returned by executePlan.
@@ -172,6 +173,18 @@ export async function executePlan(
       log.info({ planId: plan.id }, 'Plan denied by user');
       return { planId: plan.id, status: 'denied', results: [] };
     }
+  }
+
+  // A plan that moves funds is about to run: record who let it through (#1022).
+  if (needsConfirmation) {
+    recordAuditDecision('plan_confirmed', confirm ? 'user' : 'auto', {
+      taskType: 'plan',
+      detail: JSON.stringify({
+        planId: plan.id,
+        tasks: plan.tasks.map((t) => t.type),
+        confirmedBy: confirm ? 'confirm handler' : 'auto-confirmed (no confirm handler)',
+      }),
+    });
   }
 
   // Execute the plan
