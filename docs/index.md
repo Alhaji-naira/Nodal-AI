@@ -1,4 +1,5 @@
 ---
+description: "Nodal AI is a Stellar agent kit with spending limits, approvals, x402 and MPP payments and an MCP server."
 layout: home
 
 hero:

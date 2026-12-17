@@ -1,6 +1,8 @@
 import { defineConfig } from 'vitepress'
 
 const base = process.env.BASE_URL || '/'
+const siteUrl = 'https://nodal-stellar.github.io/Nodal-AI/'
+const ogImage = `${siteUrl}og.png`
 
 export default defineConfig({
   title: 'Nodal AI',
@@ -8,26 +10,56 @@ export default defineConfig({
   lang: 'en-US',
   
   base,
+  sitemap: { hostname: siteUrl },
+
+  head: [
+    ['link', { rel: 'icon', type: 'image/png', href: `${base}logo.png` }],
+    ['meta', { property: 'og:type', content: 'website' }],
+    ['meta', { property: 'og:site_name', content: 'Nodal AI' }],
+    ['meta', { property: 'og:image', content: ogImage }],
+    ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
+    ['meta', { name: 'twitter:image', content: ogImage }]
+  ],
+
+  transformPageData(pageData, { siteConfig }) {
+    const path = pageData.relativePath.replace(/index\.md$/, '').replace(/\.md$/, '.html')
+    const url = siteUrl + path
+    const title = pageData.title || 'Nodal AI'
+    const description = pageData.description || siteConfig.site.description
+    pageData.frontmatter.head = [
+      ...(pageData.frontmatter.head ?? []),
+      ['link', { rel: 'canonical', href: url }],
+      ['meta', { property: 'og:url', content: url }],
+      ['meta', { property: 'og:title', content: title }],
+      ['meta', { property: 'og:description', content: description }],
+      ['meta', { name: 'twitter:title', content: title }],
+      ['meta', { name: 'twitter:description', content: description }]
+    ]
+  },
 
   // TypeDoc's finished HTML site is published as static files, not compiled as pages.
   srcExclude: ['public/**'],
   
   themeConfig: {
+    logo: '/logo.png',
+    search: { provider: 'local' },
+
     nav: [
       { text: 'Guide', link: '/guide/introduction' },
       { text: 'API Reference', link: '/guide/api-reference' },
       { text: 'Design', link: '/guide/design' }
     ],
 
-    sidebar: {
-      '/guide/': [
+    sidebar: [
         {
           text: 'Getting Started',
           items: [
             { text: 'Introduction', link: '/guide/introduction' },
             { text: 'Why Nodal AI?', link: '/guide/why' },
+            { text: 'Comparison', link: '/guide/comparison' },
             { text: 'Installation', link: '/guide/installation' },
-            { text: 'Quick Start', link: '/guide/quick-start' }
+            { text: 'Quick Start', link: '/guide/quick-start' },
+            { text: 'Contributors', link: '/contributors' }
           ]
         },
         {
@@ -59,6 +91,15 @@ export default defineConfig({
           ]
         },
         {
+          text: 'Reference',
+          items: [
+            { text: 'Setup, Docker, Testing', link: '/reference/setup' },
+            { text: 'Security and Operations', link: '/reference/operations' },
+            { text: 'Payment Protocols', link: '/reference/protocols' },
+            { text: 'Examples', link: '/reference/examples' }
+          ]
+        },
+        {
           text: 'API',
           items: [
             { text: 'API Reference', link: '/guide/api-reference' }
@@ -70,11 +111,10 @@ export default defineConfig({
             { text: 'On-Chain Policy', link: '/guide/design' }
           ]
         }
-      ]
-    },
+    ],
 
     socialLinks: [
-      { icon: 'github', link: 'https://github.com/your-org/nodal-ai' }
+      { icon: 'github', link: 'https://github.com/Nodal-stellar/Nodal-AI' }
     ],
 
     footer: {
