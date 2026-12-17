@@ -482,6 +482,56 @@ await signTransaction(signer, tx); // signs tx.hash() and attaches the signature
    VAULT_TOKEN=hvs.xxxxx           # read from the environment, never stored on config
    ```
 
+#### Vault authentication and token renewal
+
+`VAULT_AUTH_METHOD` selects how the signer gets its Vault token:
+
+| `VAULT_AUTH_METHOD` | Settings | Token |
+|---|---|---|
+| `token` (default) | `VAULT_TOKEN` | Static token. Its TTL is read once with `auth/token/lookup-self`; if it is renewable, it is renewed with `auth/token/renew-self`. |
+| `approle` | `VAULT_ROLE_ID`, `VAULT_SECRET_ID_FILE` | Logs in at `auth/<mount>/login` (mount `approle`). |
+| `kubernetes` | `VAULT_K8S_ROLE`, `VAULT_K8S_JWT_FILE` (defaults to `/var/run/secrets/kubernetes.io/serviceaccount/token`) | Logs in with the pod's service account JWT (mount `kubernetes`). |
+
+`VAULT_AUTH_MOUNT` overrides the auth mount path for `approle` and `kubernetes`. A token is renewed once two thirds of its TTL have passed, before the next Vault request. A token from a login is replaced by logging in again when it has expired, when renewal fails or is capped by the token's max TTL, or when Vault answers `403`; the failed request is then retried once.
+
+**AppRole login.** Give the role the `nodal-signer` policy from step 2, with a short renewable token TTL:
+
+```bash
+vault auth enable approle
+vault write auth/approle/role/nodal-agent \
+  token_policies=nodal-signer token_ttl=1h token_max_ttl=24h \
+  secret_id_ttl=0 secret_id_num_uses=0
+vault read -field=role_id auth/approle/role/nodal-agent/role-id
+vault write -f -field=secret_id auth/approle/role/nodal-agent/secret-id > /run/secrets/vault-secret-id
+```
+
+```bash
+SIGNER_BACKEND=vault
+VAULT_ADDR=https://vault.example.com:8200
+VAULT_TRANSIT_KEY=nodal-agent
+VAULT_AUTH_METHOD=approle
+VAULT_ROLE_ID=<role_id from above>
+VAULT_SECRET_ID_FILE=/run/secrets/vault-secret-id   # read again on every login
+# VAULT_AUTH_MOUNT=approle                           # only if mounted elsewhere
+```
+
+The secret ID is read from the file, not from the environment, so it can be mounted as a secret and rotated without restarting the agent.
+
+**Kubernetes login.** Bind a Vault role to the agent's service account:
+
+```bash
+vault auth enable kubernetes
+vault write auth/kubernetes/config kubernetes_host=https://kubernetes.default.svc
+vault write auth/kubernetes/role/nodal-agent \
+  bound_service_account_names=nodal-agent bound_service_account_namespaces=nodal \
+  token_policies=nodal-signer token_ttl=1h token_max_ttl=24h
+```
+
+```bash
+VAULT_AUTH_METHOD=kubernetes
+VAULT_K8S_ROLE=nodal-agent
+```
+
 ---
 
 ## Contributing

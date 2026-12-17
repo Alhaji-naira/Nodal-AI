@@ -141,6 +141,18 @@ export const EnvSchema = z.object({
   VAULT_TRANSIT_KEY: z.string().min(1).optional(),
   // Secret used to authenticate to Vault; captured privately and never exposed on AgentConfig.
   VAULT_TOKEN: z.string().min(1).optional(),
+  // How the Vault signer gets its token: a static VAULT_TOKEN, or an AppRole /
+  // Kubernetes login whose token is renewed before it expires.
+  VAULT_AUTH_METHOD: z
+    .enum(['token', 'approle', 'kubernetes'], {
+      error: () => 'VAULT_AUTH_METHOD must be one of: token | approle | kubernetes',
+    })
+    .default('token'),
+  VAULT_AUTH_MOUNT: z.string().min(1).optional(),
+  VAULT_ROLE_ID: z.string().min(1).optional(),
+  VAULT_SECRET_ID_FILE: z.string().min(1).optional(),
+  VAULT_K8S_ROLE: z.string().min(1).optional(),
+  VAULT_K8S_JWT_FILE: z.string().min(1).optional(),
 
   // x402 / PayFi asset
   X402_ASSET_CODE: z.string().min(1).max(12).default('USDC'),
@@ -789,6 +801,21 @@ export interface AgentConfig {
   readonly VAULT_TRANSIT_MOUNT: string;
   /** Name of the Vault transit ed25519 key. Required when SIGNER_BACKEND is "vault". */
   readonly VAULT_TRANSIT_KEY?: string | undefined;
+  /**
+   * How the Vault signer authenticates. "token" (default) uses VAULT_TOKEN;
+   * "approle" and "kubernetes" log in and renew the token before it expires.
+   */
+  readonly VAULT_AUTH_METHOD: 'token' | 'approle' | 'kubernetes';
+  /** Mount path of the AppRole / Kubernetes auth method. Defaults to the method name. */
+  readonly VAULT_AUTH_MOUNT?: string | undefined;
+  /** AppRole role ID. Required when VAULT_AUTH_METHOD is "approle". */
+  readonly VAULT_ROLE_ID?: string | undefined;
+  /** File holding the AppRole secret ID. Required when VAULT_AUTH_METHOD is "approle". */
+  readonly VAULT_SECRET_ID_FILE?: string | undefined;
+  /** Vault role for Kubernetes auth. Required when VAULT_AUTH_METHOD is "kubernetes". */
+  readonly VAULT_K8S_ROLE?: string | undefined;
+  /** Service account JWT file for Kubernetes auth. Defaults to the in-pod token path. */
+  readonly VAULT_K8S_JWT_FILE?: string | undefined;
 
   /**
    * OpenTelemetry collector endpoint.
