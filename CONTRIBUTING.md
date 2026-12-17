@@ -330,6 +330,10 @@ We credit contributors with [all-contributors](https://allcontributors.org). To 
 
 The bot opens a PR that updates `.all-contributorsrc` and the grids in `README.md` and `docs/contributors.md`. See the [contribution types](https://allcontributors.org/docs/en/emoji-key). To rebuild the grids by hand, run `npx all-contributors-cli@6.26.1 generate`.
 
+### Release notes
+
+Every GitHub release lists the merged PRs with their authors, plus a **New Contributors** section for first-time contributors. Sections come from PR labels (see [`.github/release.yml`](.github/release.yml)), so a PR labelled `bug` appears under *Bug fixes*, `enhancement` under *Features*, and so on. Unlabelled PRs appear under *Other changes*; `duplicate`, `invalid` and `wontfix` PRs are left out.
+
 ---
 
 ## Code of Conduct
