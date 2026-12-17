@@ -1,4 +1,10 @@
 [package]
+repository = "https://github.com/Nodal-stellar/Nodal-AI"
+homepage = "https://github.com/Nodal-stellar/Nodal-AI"
+bugs = { url = "https://github.com/Nodal-stellar/Nodal-AI/issues" }
+keywords = ["nodal-ai", "sdk", "npm"]
+author = "Your Name <your.email@example.com>"
+bin = { nodal-ai = "path/to/your/executable" }
 name = "stellar-payfi-escrow"
 version = "0.1.0"
 edition = "2021"
