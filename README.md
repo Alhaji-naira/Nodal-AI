@@ -3,6 +3,10 @@
 [![CI](https://github.com/Nodal-stellar/Nodal-AI/actions/workflows/ci.yml/badge.svg)](https://github.com/Nodal-stellar/Nodal-AI/actions/workflows/ci.yml)
 **Modular, production-ready Agent Kit for autonomous PayFi (Payment-Finance) flows on the Stellar Network.**
 
+**English** · [Français](./docs/i18n/README.fr.md) · [Español](./docs/i18n/README.es.md) · [Português (Brasil)](./docs/i18n/README.pt-BR.md) · [Hausa](./docs/i18n/README.ha.md)
+
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/Nodal-stellar/Nodal-AI) [![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/#https://github.com/Nodal-stellar/Nodal-AI)
+
 Nodal AI empowers developers to build autonomous agents capable of handling complex financial interactions. Whether you’re automating cross-border settlements, building machine-to-machine payment gateways, or orchestrating smart contract executions, Nodal AI provides the primitives to do it securely and efficiently on Stellar.
 
 ---
@@ -212,6 +216,8 @@ See [`apps/dashboard/README.md`](./apps/dashboard/README.md) for full documentat
 ---
 
 ## Development Environment (Devcontainer & Codespaces)
+
+One click: [Open in GitHub Codespaces](https://codespaces.new/Nodal-stellar/Nodal-AI) or [Open in Gitpod](https://gitpod.io/#https://github.com/Nodal-stellar/Nodal-AI).
 
 For zero-setup provisioning, Nodal AI ships a [VS Code Dev Container](https://containers.dev/) configuration in [`.devcontainer/`](./.devcontainer/devcontainer.json). It gives you Node 22 (LTS), the Rust toolchain (with the `wasm32-unknown-unknown` target), and the Stellar CLI, pre-installed, with no local setup required.
 
@@ -488,7 +494,7 @@ await signTransaction(signer, tx); // signs tx.hash() and attaches the signature
 
 We are actively participating in the **Stellar Wave** program! We welcome contributions ranging from bug fixes to new tool modules.
 
-1.  Check our [ROADMAP.md](./ROADMAP.md) to explore upcoming milestones, themes, and feature priorities.
+1.  Check our [ROADMAP.md](./ROADMAP.md) and [milestones](https://github.com/Nodal-stellar/Nodal-AI/milestones) to explore upcoming milestones, themes, and feature priorities.
 2.  Check the [Issues](https://github.com/Nodal-stellar/Nodal-AI/issues) tab for tickets tagged `good first issue` or `help wanted`.
 3.  Follow the [CONTRIBUTING.md](./CONTRIBUTING.md) guide.
 4.  Submit a Pull Request and join our community in the next Wave sprint to earn Drips points for your contributions!
