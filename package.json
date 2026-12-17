@@ -2,6 +2,30 @@
   "name": "nodal-ai",
   "version": "1.0.0",
   "description": "Modular, secure Stellar Agent Kit with PayFi / x402 support",
+  "bin": {
+    "nodal": "./dist/cjs/mcp/index.js",
+    "nodal-mcp": "./dist/cjs/mcp/index.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Nodal-stellar/Nodal-AI.git"
+  },
+  "homepage": "https://nodal-stellar.github.io/Nodal-AI/",
+  "bugs": {
+    "url": "https://github.com/Nodal-stellar/Nodal-AI/issues"
+  },
+  "keywords": [
+    "stellar",
+    "soroban",
+    "x402",
+    "ai-agent",
+    "mcp",
+    "payfi",
+    "payments",
+    "agentic-payments",
+    "llm",
+    "usdc"
+  ],
   "engines": {
     "node": ">=22.0.0"
   },
