@@ -28,6 +28,7 @@ Stellar Wave runs in **two-week sprints**. Issues labelled for the current sprin
 | Filter | What it means |
 |---|---|
 | `good first issue` | Well-scoped, low-complexity tasks ideal for new contributors |
+| `mentor-available` | A named maintainer will answer questions and review the PR (see [Mentored starter issues](#mentored-starter-issues)) |
 | `help wanted` | Explicitly open for community contributions |
 | `complexity: 100` | Small tasks (~1–2 h); earn **100 Drips points** on merge |
 | `complexity: 150` | Medium tasks (~3–4 h); earn **150 Drips points** on merge |
@@ -42,6 +43,27 @@ Stellar Wave runs in **two-week sprints**. Issues labelled for the current sprin
 | 200 | ~5+ hours | 200 |
 
 Points are awarded **once per merged PR** on an issue carrying a `complexity` label. A single PR that closes multiple issues earns the sum of their individual scores.
+
+
+### Mentored starter issues
+
+Good first issues often get taken by experienced contributors or go stale. To keep a few open for newcomers, maintainers post a pinned **Starter issues** list in [Discussions](https://github.com/Nodal-stellar/Nodal-AI/discussions/categories/announcements) every Monday. It has 5–10 open, unassigned issues, each with a named mentor.
+
+**If you are new:** start from the pinned post. Take one starter issue at a time, and mention your mentor on the issue if you are stuck for more than a day. If you have already merged a few PRs here, please leave `mentor-available` issues to first-time contributors.
+
+**If you are a maintainer:**
+
+1. Pick issues that are open, unassigned and small (`complexity: 100`, sometimes `150`). Each one needs a clear "Files likely involved" list.
+2. Add the `good first issue` and `mentor-available` labels, then comment `Mentor: @your-handle` on the issue. You are offering to reply within two working days and to review the PR.
+3. Generate the post:
+
+   ```bash
+   scripts/starter_issues.sh > starter-issues.md   # optional: max issues, default 10
+   ```
+
+   The script lists only issues that carry both labels, have no assignee and have a `Mentor:` comment. If an issue has several `Mentor:` comments, the latest one wins.
+4. Create an **Announcements** discussion titled `Starter issues — week <YYYY-Www>` from the output. Pin it and unpin the previous week's post.
+5. If you can no longer mentor an issue, remove `mentor-available` or comment a new `Mentor:` line naming who takes over. Remove the label when the issue is assigned, so it drops out of the next post.
 
 ---
 
