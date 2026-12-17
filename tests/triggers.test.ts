@@ -11,6 +11,7 @@ import { config } from '../backend/config';
 import { _setDb, getDb, dbCleanup } from '../backend/persistence';
 import { alertTriggerFailed } from '../backend/alerts';
 import { ErrorType } from '../backend/errors';
+import { metricsRegistry, renderMetrics } from '../backend/metrics';
 
 // Mock config for tests
 vi.mock('../backend/config', () => ({
@@ -343,6 +344,7 @@ describe('TriggerManager trigger failure alerts (#1019)', () => {
   beforeEach(() => {
     dbCleanup();
     vi.resetAllMocks();
+    metricsRegistry.resetMetrics();
   });
 
   async function fire(result: unknown) {
@@ -367,6 +369,9 @@ describe('TriggerManager trigger failure alerts (#1019)', () => {
     });
     await done;
 
+    expect(await renderMetrics()).toContain(
+      'nodal_trigger_fires_total{source="payment",result="failure"} 1'
+    );
     expect(alertTriggerFailed).toHaveBeenCalledTimes(1);
     expect(alertTriggerFailed).toHaveBeenCalledWith({
       triggerId: trigger.id,
@@ -388,6 +393,10 @@ describe('TriggerManager trigger failure alerts (#1019)', () => {
     const { done } = await fire({ success: true, taskType: 'account_info' });
     await done;
 
+    expect(await renderMetrics()).toContain(
+      'nodal_trigger_fires_total{source="payment",result="success"} 1'
+    );
+
     expect(alertTriggerFailed).not.toHaveBeenCalled();
   });
 
@@ -398,6 +407,10 @@ describe('TriggerManager trigger failure alerts (#1019)', () => {
       errorType: ErrorType.PendingApproval,
     });
     await done;
+
+    expect(await renderMetrics()).toContain(
+      'nodal_trigger_fires_total{source="payment",result="pending_approval"} 1'
+    );
 
     expect(alertTriggerFailed).not.toHaveBeenCalled();
   });

@@ -11,6 +11,7 @@ import { config } from './config';
 import { createLogger } from './utils/logger';
 import { getStorage } from './db/storage';
 import { alertTriggerFailed } from './alerts';
+import { triggerFiresTotal } from './metrics';
 
 const log = createLogger('triggers');
 
@@ -401,11 +402,17 @@ export class TriggerManager {
         taskType: trigger.task.type,
         error,
       });
+    const source = trigger.source;
     try {
       const result = await this.agent.run(trigger.task);
       const held = result.pendingApproval || result.errorType === ErrorType.PendingApproval;
+      triggerFiresTotal.inc({
+        source,
+        result: result.success ? 'success' : held ? 'pending_approval' : 'failure',
+      });
       if (!result.success && !held) alert(result.error ?? 'unknown error');
     } catch (err) {
+      triggerFiresTotal.inc({ source, result: 'failure' });
       alert(err instanceof Error ? err.message : String(err));
       throw err;
     }

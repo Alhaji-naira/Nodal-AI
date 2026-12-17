@@ -413,6 +413,11 @@ Each event raises one alert. `agent_paused`, `agent_resumed`, `approval_pending`
 | `nodal_queue_depth` | gauge | — | Tasks waiting for a concurrency slot |
 | `nodal_rpc_breaker_state` | gauge | `circuit` | `0` closed, `1` half-open, `2` open |
 | `nodal_webhook_failures_total` | counter | — | Webhooks abandoned (non-retryable error or retries exhausted) |
+| `nodal_mcp_calls_total` | counter | `tool`, `result` (`success` \| `failure` \| `error` \| `not_found`) | MCP `tools/call` requests; unknown tool names are counted under `tool="unknown"` |
+| `nodal_plans_total` | counter | `status` (`generated` \| `failed`) | Planner runs |
+| `nodal_trigger_fires_total` | counter | `source`, `result` (`success` \| `failure` \| `pending_approval`) | Trigger task runs |
+| `nodal_x402_payments_total` | counter | `result` (`settled` \| `failed`) | x402 payments made by the agent's x402 client |
+| `nodal_mpp_channels` | gauge | `status` (`Active` \| `Closed` \| `Disputed` \| `Expired`) | MPP payment channels opened by this process, by current status |
 
 Process metrics (CPU, memory, event-loop lag) are exported with the `nodal_process_` prefix.
 
