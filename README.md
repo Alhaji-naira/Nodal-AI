@@ -107,6 +107,8 @@ This checks that all required tools are installed at the correct versions.
 
    > **Note:** `npm run test:all` runs both TypeScript and Rust tests. For TypeScript-only verification, use `npm run test:ts`.
 
+Stuck on an error such as `op_no_trust`, `tx_bad_seq`, a 403 from the facilitator or an unfunded testnet account? See the [FAQ and Troubleshooting](./docs/guide/faq.md) page.
+
 ---
 
 ## Development & Testing

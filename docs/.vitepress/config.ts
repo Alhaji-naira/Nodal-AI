@@ -27,7 +27,8 @@ export default defineConfig({
             { text: 'Introduction', link: '/guide/introduction' },
             { text: 'Why Nodal AI?', link: '/guide/why' },
             { text: 'Installation', link: '/guide/installation' },
-            { text: 'Quick Start', link: '/guide/quick-start' }
+            { text: 'Quick Start', link: '/guide/quick-start' },
+            { text: 'FAQ & Troubleshooting', link: '/guide/faq' }
           ]
         },
         {
