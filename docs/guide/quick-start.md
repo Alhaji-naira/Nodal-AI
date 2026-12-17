@@ -1,3 +1,7 @@
+---
+description: "Create your first Nodal AI agent and run the MCP server."
+---
+
 # Quick Start
 
 Create an agent and run a read-only task. Set up `.env` first, as described in [Agent Configuration](./agent-config.md).

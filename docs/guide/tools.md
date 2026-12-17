@@ -1,3 +1,7 @@
+---
+description: "The Nodal AI tools system and built-in Stellar tools."
+---
+
 # Tools System
 
 The tools system allows you to extend the agent with new capabilities.
