@@ -2,6 +2,30 @@
   "name": "nodal-ai",
   "version": "1.0.0",
   "description": "Modular, secure Stellar Agent Kit with PayFi / x402 support",
+  "bin": {
+    "nodal": "./dist/cjs/mcp/index.js",
+    "nodal-mcp": "./dist/cjs/mcp/index.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Nodal-stellar/Nodal-AI.git"
+  },
+  "homepage": "https://nodal-stellar.github.io/Nodal-AI/",
+  "bugs": {
+    "url": "https://github.com/Nodal-stellar/Nodal-AI/issues"
+  },
+  "keywords": [
+    "stellar",
+    "soroban",
+    "x402",
+    "ai-agent",
+    "mcp",
+    "payfi",
+    "payments",
+    "agentic-payments",
+    "llm",
+    "usdc"
+  ],
   "engines": {
     "node": ">=22.0.0"
   },
@@ -60,7 +84,8 @@
     "prepare": "husky install",
     "changelog:update": "conventional-changelog -p angular -i CHANGELOG.md -s",
     "docs:generate": "typedoc",
-    "docs:build": "npm run docs:generate && npx vitepress build docs",
+    "docs:llms": "node scripts/generate_llms_txt.mjs",
+    "docs:build": "npm run docs:generate && npm run docs:llms && npx vitepress build docs",
     "docs:dev": "npx vitepress dev docs",
     "docs:preview": "npx vitepress preview docs",
     "eval:offline": "npx tsx tests/evals/runner.ts",
