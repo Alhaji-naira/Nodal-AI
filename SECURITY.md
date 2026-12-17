@@ -121,6 +121,12 @@ const cfg: AgentConfig = {
 
 ---
 
+## Incident Response
+
+If a key or token leaks, or the agent moves funds it should not, follow the [Incident Response Runbook](./docs/runbooks/incident.md). It lists, in order and with exact commands, how to detect, contain (pause, disable triggers and MCP), rotate keys and tokens, verify the audit log, reconcile spending and communicate.
+
+---
+
 ## Key Rotation (Stellar Agent Keypair)
 
 If `AGENT_SECRET_KEY` is suspected to be compromised or needs rotation for operational reasons, follow this step-by-step procedure. **Stellar's account model requires careful sequencing — a mistake can lock the agent account permanently.**

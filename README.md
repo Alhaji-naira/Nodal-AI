@@ -18,6 +18,31 @@ In the era of **PayFi**, payments are no longer just passive transfers they are 
 
 ---
 
+## Feature Status
+
+What's real and what's simulated. `stable` features are production-ready, `beta` features work but may still change, `experimental` features are early and testnet-first, and `simulated` features move no real funds and refuse to run with `STELLAR_NETWORK=mainnet`. This table is generated from [`docs/features.json`](./docs/features.json) and kept in sync by `tests/feature_status.test.ts`.
+
+| Feature | Status | Notes |
+|---|---|---|
+| Stellar payments (`stellar_payment`, path, batch) | `stable` | Spending limit and mainnet cap enforced before submit. |
+| Soroban invoke / query | `stable` | Every invocation is simulated before broadcast; `simulateOnly` for dry runs. |
+| x402 payments | `stable` | Pays `payTo` directly via Horizon; no facilitator. |
+| Spending limits and kill switch | `stable` | Per-asset reserve / commit / release in a rolling window. |
+| Approval decisions | `stable` | Human-in-the-loop holds for value-moving tasks. |
+| Friendbot funding | `stable` | Testnet and futurenet only. |
+| Remote signer backends | `beta` | `local` is the default; Vault transit via `SIGNER_BACKEND`. |
+| Cross-border payments (SEP-31) | `beta` | Depends on the receiving anchor's SEP-10/12/31/38 support. |
+| MPP Charge | `beta` | Client side only; one on-chain SEP-41 transfer per request. |
+| Escrow contract | `beta` | Exercised on testnet in the examples and E2E tests. |
+| MCP server | `experimental` | Start on testnet with payments off. |
+| Triggers | `experimental` | Library API; the trigger escrow walkthrough is testnet only. |
+| Natural-language planning | `experimental` | Plans keep read-only steps only. |
+| On-chain policy account | `experimental` | Prototype contract in `contracts/agent_policy/`. |
+| MPP Session | `simulated` | No escrow is deployed and no funds move; refused on mainnet. |
+| Nano payments (`nano_payment`) | `simulated` | Receipt hash is generated locally, not from a signed block; refused on mainnet. |
+
+---
+
 ## Architecture
 
 Nodal AI is built on a clean, three-pillar separation of concerns. For a deep dive into the system design, tool dispatch, simulation gates, and state machines, please read the [Architecture Guide](./ARCHITECTURE.md).
