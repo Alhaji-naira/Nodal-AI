@@ -10,6 +10,7 @@ import { z } from 'zod';
 import { PayFiAgent, AgentTask, TaskType, VALUE_MOVING_TASK_TYPES, Plan } from './agent';
 import { createLogger } from './utils/logger';
 import { config, getLLMApiKey } from './config';
+import { plansTotal } from './metrics';
 
 const log = createLogger('planner');
 
@@ -235,6 +236,17 @@ export class Planner {
    * @param options.sessionId   - Session key used for the LLM usage tracker
    */
   async plan(request: string, options: { runReadonly?: boolean } = {}): Promise<Plan> {
+    try {
+      const plan = await this.generatePlan(request, options);
+      plansTotal.inc({ status: 'generated' });
+      return plan;
+    } catch (err) {
+      plansTotal.inc({ status: 'failed' });
+      throw err;
+    }
+  }
+
+  private async generatePlan(request: string, options: { runReadonly?: boolean }): Promise<Plan> {
     const { runReadonly = true } = options;
 
     log.info({ request }, 'Generating plan');

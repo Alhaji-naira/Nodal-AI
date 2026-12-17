@@ -83,6 +83,7 @@ import type { ClientStellarSigner, RpcConfig } from '@x402/stellar';
 
 import { config, MAINNET_SPENDING_CAP } from '../config';
 import { createLogger } from '../utils/logger';
+import { x402PaymentsTotal } from '../metrics';
 import { fromStroops, toStroops, tryToStroops } from '../utils/amount';
 import { toCaip2 } from '../network';
 import { assetKeyForPaymentAsset, spendingTracker } from '../spending_tracker';
@@ -559,6 +560,7 @@ export class X402FetchClient {
       paymentPayload = await this.httpClient.createPaymentPayload(paymentRequired);
     } catch (err) {
       spendingTracker.release(reservationId);
+      x402PaymentsTotal.inc({ result: 'failed' });
       // Keep the typed error so the caller can tell an RPC outage (retryable)
       // from other signing failures.
       if (err instanceof RpcUnavailableError) throw err;
@@ -595,6 +597,7 @@ export class X402FetchClient {
     // then errors, so commit on settlement independent of the HTTP status.
     const settled = settlement?.success === true || !!settlement?.transaction;
 
+    x402PaymentsTotal.inc({ result: settled ? 'settled' : 'failed' });
     if (settled) {
       spendingTracker.commit(reservationId);
       log.info(
