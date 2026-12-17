@@ -6,7 +6,8 @@
  *
  * The agent starts paused when PAUSED=true or when it was paused before the last
  * restart (the state is persisted in the agent database). Pausing and resuming
- * emit an `agent.paused` / `agent.resumed` webhook event.
+ * emit an `agent.paused` / `agent.resumed` webhook event and an `agent_paused` /
+ * `agent_resumed` operator alert.
  *
  * ## Multi-instance sync (#960)
  * `isPaused()` reads an in-memory cache so every call site stays synchronous.
@@ -21,6 +22,7 @@ import { config } from './config';
 import { loadAgentState, recordAuditDecision } from './persistence';
 import { getStorage } from './db/storage';
 import { dispatchWebhook } from './webhook';
+import { alertAgentPaused, alertAgentResumed } from './alerts';
 import { createLogger } from './utils/logger';
 
 const log = createLogger('kill-switch');
@@ -69,6 +71,8 @@ function setPaused(paused: boolean, reason?: string): void {
     ...(reason ? { reason } : {}),
     timestamp: new Date().toISOString(),
   });
+  if (paused) alertAgentPaused(reason);
+  else alertAgentResumed(reason);
 }
 
 /** True while value-moving tasks are halted. */

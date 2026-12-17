@@ -114,7 +114,7 @@ import * as rpcClient from './rpc_client';
 import { createLogger, generateCorrelationId } from './utils/logger';
 import { spendingTracker, assetKey } from './spending_tracker';
 import { toStroops, tryToStroops, stroopsToString, STROOPS_PER_UNIT } from './utils/amount';
-import { failureAlerts } from './alerts';
+import { alertApprovalPending, failureAlerts } from './alerts';
 import { dispatchWebhook } from './webhook';
 import { createAgentSigner, Signer } from './signer';
 import { isPaused } from './kill_switch';
@@ -1316,6 +1316,12 @@ export class PayFiAgent extends EventEmitter<AgentEvents> {
       correlationId,
     };
     void dispatchWebhook(result);
+    alertApprovalPending({
+      approvalId: approval.id,
+      taskType: task.type,
+      amount,
+      expiresAt: new Date(approval.expiresAt).toISOString(),
+    });
     return result;
   }
 

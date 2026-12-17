@@ -54,6 +54,42 @@ We are actively participating in the **Stellar Wave** program! Here's how you ca
 3. **Submit a PR**: Follow the guidelines below and reference the issue in your PR.
 4. **Earn Drips Points**: Once your PR is merged, you'll be eligible for Drips points!
 
+If Nodal helps you, please ⭐ [the repo](https://github.com/Nodal-stellar/Nodal-AI). It's optional and has no effect on points or reviews.
+
+---
+
+## Your first PR in 5 minutes
+
+1. **Fork and clone** (needs the [GitHub CLI](https://cli.github.com/)):
+
+   ```bash
+   gh repo fork Nodal-stellar/Nodal-AI --clone && cd Nodal-AI
+   ```
+
+   Or skip local setup: [Open in GitHub Codespaces](https://codespaces.new/Nodal-stellar/Nodal-AI) (installs Node, Rust and the Stellar CLI for you).
+
+2. **Pick an issue:** browse the [good first issues](https://github.com/Nodal-stellar/Nodal-AI/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22+no%3Aassignee) nobody has claimed, and comment "I'll take this".
+
+3. **Branch, install and change:**
+
+   ```bash
+   git checkout -b docs/<issue-number>-short-description
+   npm install --legacy-peer-deps
+   ```
+
+4. **Check your change:** `npm run test:ts` for code, `npm run docs:build` for docs, and `npm run format:check`.
+
+5. **Commit and push:**
+
+   ```bash
+   git commit -m "docs: short description"
+   git push -u origin HEAD
+   ```
+
+6. **Open the PR** from your fork. The [PR template](./.github/PULL_REQUEST_TEMPLATE.md) loads automatically; write `Closes #<issue-number>` in it.
+
+Review times are not guaranteed. If a maintainer hasn't replied after a week, leave a polite comment on the PR.
+
 ---
 
 ## Branch Naming
@@ -85,6 +121,12 @@ Examples:
 - `fix: Handle RPC timeouts gracefully`
 - `docs: Update CONTRIBUTING.md with branch naming rules`
 - `test: Add coverage for x402 payment tool`
+
+---
+
+## Translations
+
+Translated quickstarts live in [`docs/i18n/`](./docs/i18n/) (fr, es, pt-BR, ha). The English [README](./README.md) is the source of truth. When you change the README's "Why Nodal AI?" or "Quick Start" sections, update the translations in the same PR, or open an issue listing the languages that are behind. Translations should be reviewed by a native speaker before merging.
 
 ---
 
@@ -174,6 +216,7 @@ All pull requests are automatically validated by GitHub Actions. The CI workflow
 | Job | Command | Requirement |
 |-----|---------|-------------|
 | **Build** | `npm run build` | TypeScript must compile with zero errors |
+| **Merge sanity** | `merge-sanity` job | No conflict markers, invalid JSON/TOML, or unparsable TypeScript |
 | **Lint** | `npm run lint` | ESLint must report zero errors |
 | **Test** | `npm run test:all` | All TypeScript and Rust tests must pass |
 | **Test Rust** | `cargo test` | Soroban contract tests must pass |
@@ -182,6 +225,8 @@ All pull requests are automatically validated by GitHub Actions. The CI workflow
 | **Audit Rust** | `cargo audit` | No Cargo dependency advisories |
 
 All jobs **must pass** before your PR can be merged. A PR with a failing `build` job (e.g. TypeScript type errors) cannot be merged regardless of approvals.
+
+If you change dependencies, regenerate `package-lock.json` with Node 22 (`rm package-lock.json && npm install`) and commit it with `package.json`. The `merge-sanity` job fails if either file is not valid JSON.
 
 ---
 
@@ -219,6 +264,7 @@ All of the following CI jobs **must** be added as required status checks and mus
 | CI job | Command | What it checks |
 |--------|---------|----------------|
 | `build` | `npm run build` | TypeScript compiles without errors (`tsc`) |
+| `merge-sanity` | `git grep` markers, JSON/TOML parse, `npx tsc --noEmit` | No conflict markers, invalid JSON/TOML, or unparsable TypeScript |
 | `lint` | `npm run lint` | ESLint passes for `backend/**/*.ts` and `tests/**/*.ts` |
 | `test` | `npm run test:all` | Full TypeScript + Rust test suites |
 | `test-rust` | `cargo test` | Soroban contract unit tests |
@@ -241,7 +287,7 @@ All of the following CI jobs **must** be added as required status checks and mus
    - ☑ **Require a pull request before merging**
    - ☑ **Require status checks to pass before merging**
      - ☑ **Require branches to be up to date before merging**
-     - Search for and add each job name: `build`, `lint`, `test`, `test-rust`, `lint-rust`, `audit-npm`, `audit-rust`
+     - Search for and add each job name: `build`, `merge-sanity`, `lint`, `test`, `test-rust`, `lint-rust`, `audit-npm`, `audit-rust`
    - ☑ **Dismiss stale pull request approvals when new commits are pushed**
 4. Click **Save changes**
 
@@ -274,6 +320,18 @@ To check for vulnerabilities in dependencies:
 
 ---
 
+## Contributor Credit
+
+We credit contributors with [all-contributors](https://allcontributors.org). To add someone, comment on an issue or PR:
+
+```text
+@all-contributors please add @username for code, doc, test
+```
+
+The bot opens a PR that updates `.all-contributorsrc` and the grids in `README.md` and `docs/contributors.md`. See the [contribution types](https://allcontributors.org/docs/en/emoji-key). To rebuild the grids by hand, run `npx all-contributors-cli@6.26.1 generate`.
+
+---
+
 ## Code of Conduct
 
 We are committed to providing a welcoming and inclusive environment for all contributors. Please:
@@ -286,7 +344,7 @@ We are committed to providing a welcoming and inclusive environment for all cont
 
 ## Questions?
 
-Open an issue on GitHub with the `question` label, and a maintainer will get back to you shortly.
+Ask in [Discussions](https://github.com/Nodal-stellar/Nodal-AI/discussions) under **Q&A**. Share what you built in **Show and tell**, and early ideas in **Ideas**. Use issues for bugs and concrete feature requests.
 
 ---
 - **Build**: Compiles TypeScript with `npm run build`
