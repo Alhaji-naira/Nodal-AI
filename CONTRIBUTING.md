@@ -54,6 +54,8 @@ We are actively participating in the **Stellar Wave** program! Here's how you ca
 3. **Submit a PR**: Follow the guidelines below and reference the issue in your PR.
 4. **Earn Drips Points**: Once your PR is merged, you'll be eligible for Drips points!
 
+If Nodal helps you, please ⭐ [the repo](https://github.com/Nodal-stellar/Nodal-AI). It's optional and has no effect on points or reviews.
+
 ---
 
 ## Branch Naming
@@ -278,6 +280,18 @@ To check for vulnerabilities in dependencies:
 
 ---
 
+## Contributor Credit
+
+We credit contributors with [all-contributors](https://allcontributors.org). To add someone, comment on an issue or PR:
+
+```text
+@all-contributors please add @username for code, doc, test
+```
+
+The bot opens a PR that updates `.all-contributorsrc` and the grids in `README.md` and `docs/contributors.md`. See the [contribution types](https://allcontributors.org/docs/en/emoji-key). To rebuild the grids by hand, run `npx all-contributors-cli@6.26.1 generate`.
+
+---
+
 ## Code of Conduct
 
 We are committed to providing a welcoming and inclusive environment for all contributors. Please:
@@ -290,7 +304,7 @@ We are committed to providing a welcoming and inclusive environment for all cont
 
 ## Questions?
 
-Open an issue on GitHub with the `question` label, and a maintainer will get back to you shortly.
+Ask in [Discussions](https://github.com/Nodal-stellar/Nodal-AI/discussions) under **Q&A**. Share what you built in **Show and tell**, and early ideas in **Ideas**. Use issues for bugs and concrete feature requests.
 
 ---
 - **Build**: Compiles TypeScript with `npm run build`
