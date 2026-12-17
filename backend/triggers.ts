@@ -6,9 +6,11 @@
  */
 
 import { PayFiAgent, AgentTask, TaskType, VALUE_MOVING_TASK_TYPES } from './agent';
+import { ErrorType } from './errors';
 import { config } from './config';
 import { createLogger } from './utils/logger';
 import { getStorage } from './db/storage';
+import { alertTriggerFailed } from './alerts';
 
 const log = createLogger('triggers');
 
@@ -271,7 +273,7 @@ export class TriggerManager {
         }
 
         log.info({ triggerId: id, eventId }, 'Trigger firing');
-        await this.agent.run(trigger.task);
+        await this.runTrigger(trigger);
 
         // Update last fired
         trigger.lastFiredAt = new Date().toISOString();
@@ -309,7 +311,7 @@ export class TriggerManager {
           if (!isNew) continue;
 
           log.info({ triggerId: id, eventId, contractId }, 'Trigger firing from contract event');
-          await this.agent.run(trigger.task);
+          await this.runTrigger(trigger);
 
           // Update last fired
           trigger.lastFiredAt = new Date().toISOString();
@@ -362,7 +364,7 @@ export class TriggerManager {
           if (!isNew) continue;
 
           log.info({ triggerId: id, eventId, contractId }, 'Trigger firing from storage change');
-          await this.agent.run(trigger.task);
+          await this.runTrigger(trigger);
 
           // Update last fired
           trigger.lastFiredAt = new Date().toISOString();
@@ -385,6 +387,28 @@ export class TriggerManager {
       this.storageWatcherHandles.clear();
       originalStopStorageWatcher();
     };
+  }
+
+  /**
+   * Run a fired trigger's task, raising a `trigger_failed` alert when it fails.
+   * A task held for approval is not a failure; the approval has its own alert.
+   */
+  private async runTrigger(trigger: Trigger): Promise<void> {
+    const alert = (error: string) =>
+      alertTriggerFailed({
+        triggerId: trigger.id,
+        source: trigger.source,
+        taskType: trigger.task.type,
+        error,
+      });
+    try {
+      const result = await this.agent.run(trigger.task);
+      const held = result.pendingApproval || result.errorType === ErrorType.PendingApproval;
+      if (!result.success && !held) alert(result.error ?? 'unknown error');
+    } catch (err) {
+      alert(err instanceof Error ? err.message : String(err));
+      throw err;
+    }
   }
 
   /**
@@ -485,7 +509,7 @@ export class TriggerManager {
       if (!isNew) continue;
 
       log.info({ triggerId: trigger.id, eventId }, 'Contract event trigger firing');
-      await this.agent.run(trigger.task);
+      await this.runTrigger(trigger);
 
       // Update last fired
       trigger.lastFiredAt = new Date().toISOString();
@@ -516,7 +540,7 @@ export class TriggerManager {
       if (!isNew) continue;
 
       log.info({ triggerId: id, eventId }, 'Storage change trigger firing');
-      await this.agent.run(trigger.task);
+      await this.runTrigger(trigger);
 
       // Update last fired
       trigger.lastFiredAt = new Date().toISOString();

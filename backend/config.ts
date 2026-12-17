@@ -450,6 +450,8 @@ export const EnvSchema = z.object({
     ),
   ALERT_FAILURE_THRESHOLD: z.coerce.number().int().min(1).default(5),
   ALERT_FAILURE_WINDOW_MS: z.coerce.number().int().min(1).default(300_000),
+  ALERT_RATE_LIMIT_MAX: z.coerce.number().int().min(1).default(10),
+  ALERT_RATE_LIMIT_WINDOW_MS: z.coerce.number().int().min(1).default(60_000),
 
   // Optional fallback API key for OpenZeppelin facilitator integrations.
   OZ_API_KEY: z.string().min(1).optional(),
@@ -840,6 +842,10 @@ export interface AgentConfig {
   readonly ALERT_FAILURE_THRESHOLD: number;
   /** Failure alert rolling window in milliseconds. Defaults to 300,000. */
   readonly ALERT_FAILURE_WINDOW_MS: number;
+  /** Pause/resume, approval and trigger alerts allowed per type per window. Defaults to 10. */
+  readonly ALERT_RATE_LIMIT_MAX: number;
+  /** Window for ALERT_RATE_LIMIT_MAX in milliseconds. Defaults to 60,000. */
+  readonly ALERT_RATE_LIMIT_WINDOW_MS: number;
 
   /**
    * Spending window in milliseconds for rate/cap computation.

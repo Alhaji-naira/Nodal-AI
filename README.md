@@ -384,6 +384,23 @@ curl -X POST -H "Authorization: Bearer $APPROVER_TOKEN" -H "Content-Type: applic
   -d '{"decision":"approve"}' http://localhost:3000/approvals/<id>
 ```
 
+### Alerts
+
+`backend/alerts.ts` routes operator alerts to every configured notifier: `ALERT_WEBHOOK_URL` (raw JSON event), `ALERT_SLACK_WEBHOOK_URL`, `ALERT_DISCORD_WEBHOOK_URL`, or your own `Notifier` / `EmailNotifier` registered with `registerNotifier()`. Delivery is fire-and-forget; a failing notifier is logged and never affects the task that raised the alert.
+
+| Alert `type` | Severity | Raised when |
+| --- | --- | --- |
+| `spending_threshold` | warning / critical | Spend in the window crosses each `ALERT_SPENDING_THRESHOLDS` fraction (default 80% and 100%), once per window |
+| `repeated_failures` | critical | `ALERT_FAILURE_THRESHOLD` consecutive task failures within `ALERT_FAILURE_WINDOW_MS` |
+| `breaker_open` | critical | An RPC circuit breaker opens |
+| `channel_expired` | warning | An MPP payment channel times out |
+| `agent_paused` | critical | The kill switch pauses the agent (`details.reason` when given) |
+| `agent_resumed` | warning | The kill switch resumes the agent |
+| `approval_pending` | warning | A payment is held for approval (`approvalId`, `taskType`, `amount`, `expiresAt`) |
+| `trigger_failed` | critical | A fired trigger's task fails or throws (`triggerId`, `source`, `taskType`, `error`); a task held for approval is not a failure |
+
+Each event raises one alert. `agent_paused`, `agent_resumed`, `approval_pending` and `trigger_failed` are rate limited to `ALERT_RATE_LIMIT_MAX` alerts (default 10) per `ALERT_RATE_LIMIT_WINDOW_MS` (default 60000), per type, and per trigger for `trigger_failed`; alerts over the limit are logged and dropped. A pause or resume synced from another instance (#960) does not alert again; the instance that made the change already did.
+
 ### Prometheus Metrics
 
 `GET /metrics` on the health server serves Prometheus text exposition (via `prom-client`, see `backend/metrics.ts`). It always requires `Authorization: Bearer <WEBHOOK_SECRET>` and returns `401` when `WEBHOOK_SECRET` is not configured. Send `Accept: application/json` to get the JSON LLM/spending snapshot instead.
