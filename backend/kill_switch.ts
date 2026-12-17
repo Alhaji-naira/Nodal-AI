@@ -19,7 +19,7 @@
  */
 
 import { config } from './config';
-import { loadAgentState } from './persistence';
+import { loadAgentState, recordAuditDecision } from './persistence';
 import { getStorage } from './db/storage';
 import { dispatchWebhook } from './webhook';
 import { alertAgentPaused, alertAgentResumed } from './alerts';
@@ -81,16 +81,30 @@ export function isPaused(): boolean {
   return _paused;
 }
 
-/** Halt value-moving tasks. No-op (no event) when already paused. */
-export function pauseAgent(reason?: string): void {
+/**
+ * Halt value-moving tasks. No-op (no event) when already paused. Recorded in
+ * the audit log as `agent_paused` by `actor` (#1022).
+ */
+export function pauseAgent(reason?: string, actor = 'admin'): void {
   if (isPaused()) return;
   setPaused(true, reason);
+  recordAuditDecision('agent_paused', actor, {
+    taskType: 'kill_switch',
+    ...(reason ? { detail: JSON.stringify({ reason }) } : {}),
+  });
 }
 
-/** Resume value-moving tasks. No-op (no event) when not paused. */
-export function resumeAgent(reason?: string): void {
+/**
+ * Resume value-moving tasks. No-op (no event) when not paused. Recorded in
+ * the audit log as `agent_resumed` by `actor` (#1022).
+ */
+export function resumeAgent(reason?: string, actor = 'admin'): void {
   if (!isPaused()) return;
   setPaused(false, reason);
+  recordAuditDecision('agent_resumed', actor, {
+    taskType: 'kill_switch',
+    ...(reason ? { detail: JSON.stringify({ reason }) } : {}),
+  });
 }
 
 /**

@@ -11,6 +11,9 @@ import { createHash } from 'crypto';
 import type Database from 'better-sqlite3';
 import type { AgentResult } from './agent';
 import * as sqlite from './db/sqlite';
+import { createLogger } from './utils/logger';
+
+const auditLog = createLogger('audit');
 
 // ─── Agent results ────────────────────────────────────────────────────────────
 
@@ -45,6 +48,18 @@ export function getResults(limit = 100, offset = 0): PersistedResult[] {
 
 export const AUDIT_GENESIS_HASH = '0'.repeat(64);
 
+/**
+ * What an audit entry records (#1022): a signed transaction, or one of the
+ * decisions that lead to transactions being signed or halted.
+ */
+export type AuditEventType =
+  | 'tx_signed'
+  | 'approval_decided'
+  | 'agent_paused'
+  | 'agent_resumed'
+  | 'trigger_fired'
+  | 'plan_confirmed';
+
 export interface AuditEntry {
   ts: string;
   correlationId?: string;
@@ -54,6 +69,12 @@ export interface AuditEntry {
   destination?: string;
   asset?: string;
   amount?: string;
+  /** Defaults to `tx_signed`, the only kind of entry written before #1022. */
+  eventType?: AuditEventType;
+  /** Who made the decision: an approver name, `admin`, `trigger:<id>`, `plan:<id>`. */
+  actor?: string;
+  /** Decision details as JSON, e.g. `{"approvalId":"…","decision":"approved"}`. */
+  detail?: string;
 }
 
 export interface AuditRow extends AuditEntry {
@@ -63,14 +84,16 @@ export interface AuditRow extends AuditEntry {
 }
 
 export interface AuditVerification {
-  valid: boolean;
-  tamperedAtId?: number;
+  ok: boolean;
+  /** Rows verified before the first broken one (all rows when `ok`). */
+  checked: number;
+  /** Id of the first row that does not verify. */
+  brokenAt?: number;
   reason?: string;
-  rowsChecked: number;
 }
 
 export function computeAuditHash(prevHash: string, entry: AuditEntry): string {
-  const canonical = [
+  const fields = [
     prevHash,
     entry.ts,
     entry.correlationId ?? '',
@@ -80,51 +103,81 @@ export function computeAuditHash(prevHash: string, entry: AuditEntry): string {
     entry.destination ?? '',
     entry.asset ?? '',
     entry.amount ?? '',
-  ].join('|');
+  ];
 
-  return createHash('sha256').update(canonical).digest('hex');
+  // Rows written before #1022 are `tx_signed` with no actor or detail. Leaving
+  // those fields out of their canonical form keeps their stored hashes valid;
+  // every other row includes them, so changing any of them breaks the chain.
+  const eventType = entry.eventType ?? 'tx_signed';
+  if (eventType !== 'tx_signed' || entry.actor || entry.detail) {
+    fields.push(eventType, entry.actor ?? '', entry.detail ?? '');
+  }
+
+  return createHash('sha256').update(fields.join('|')).digest('hex');
 }
 
 export function appendAuditEntry(entry: AuditEntry): AuditRow {
   return sqlite.appendAuditEntry(entry);
 }
 
-export function getAuditLog(): AuditRow[] {
-  return sqlite.getAuditLog();
+/**
+ * Append a decision entry (#1022) to the same hash chain as signed
+ * transactions. A failure is logged rather than thrown: the decision itself
+ * (a pause, an approval) must still take effect.
+ */
+export function recordAuditDecision(
+  eventType: Exclude<AuditEventType, 'tx_signed'>,
+  actor: string,
+  entry: Omit<AuditEntry, 'ts' | 'eventType' | 'actor'>
+): void {
+  try {
+    appendAuditEntry({ ...entry, ts: new Date().toISOString(), eventType, actor });
+  } catch (err) {
+    auditLog.error(
+      { eventType, actor, error: err instanceof Error ? err.message : String(err) },
+      'Failed to append audit decision entry'
+    );
+  }
 }
 
-export function verifyAuditChain(): AuditVerification {
-  const rows = getAuditLog();
-  if (rows.length === 0) {
-    return { valid: true, rowsChecked: 0 };
-  }
+export function getAuditLog(db?: Database.Database): AuditRow[] {
+  return sqlite.getAuditLog(db);
+}
 
+/**
+ * Recompute the hash chain from the genesis hash forward (`npm run
+ * audit:verify`). Covers every entry type. Stops at the first row that was
+ * modified, removed or reordered.
+ *
+ * @param db - Database to verify; the agent's own database when omitted.
+ */
+export function verifyAuditChain(db?: Database.Database): AuditVerification {
+  const rows = getAuditLog(db);
   let expectedPrevHash = AUDIT_GENESIS_HASH;
 
-  for (const row of rows) {
+  for (const [index, row] of rows.entries()) {
     if (row.prevHash !== expectedPrevHash) {
       return {
-        valid: false,
-        tamperedAtId: row.id,
-        reason: `Broken chain: expected prevHash ${expectedPrevHash}, found ${row.prevHash}`,
-        rowsChecked: rows.indexOf(row),
+        ok: false,
+        checked: index,
+        brokenAt: row.id,
+        reason: `prevHash does not match the previous row: a row was removed or reordered`,
       };
     }
 
-    const recomputedHash = computeAuditHash(row.prevHash, row);
-    if (row.hash !== recomputedHash) {
+    if (row.hash !== computeAuditHash(row.prevHash, row)) {
       return {
-        valid: false,
-        tamperedAtId: row.id,
-        reason: `Hash mismatch at id ${row.id}: stored ${row.hash}, computed ${recomputedHash}`,
-        rowsChecked: rows.indexOf(row),
+        ok: false,
+        checked: index,
+        brokenAt: row.id,
+        reason: `hash does not match the row contents: the row was modified`,
       };
     }
 
     expectedPrevHash = row.hash;
   }
 
-  return { valid: true, rowsChecked: rows.length };
+  return { ok: true, checked: rows.length };
 }
 
 // ─── Cumulative spending window (#244) ────────────────────────────────────────

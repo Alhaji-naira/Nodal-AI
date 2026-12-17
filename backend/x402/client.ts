@@ -48,6 +48,7 @@
  */
 
 import { Asset, xdr } from '@stellar/stellar-sdk';
+import { tracedFetch } from '../utils/http';
 
 // Shared HTTP fetch helper with configurable timeout.
 export interface HttpFetchOptions {
@@ -67,7 +68,7 @@ export async function httpFetch(url: string, options: HttpFetchOptions = {}): Pr
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    const response = await fetch(url, { ...init, signal: controller.signal });
+    const response = await tracedFetch(url, { ...init, signal: controller.signal });
     clearTimeout(timeout);
     return response;
   } catch (err) {
@@ -508,7 +509,7 @@ export class X402FetchClient {
     assertOriginAllowed(new URL(urlStr));
 
     // ── 1. Probe request ─────────────────────────────────────────────────────
-    const probeResponse = await globalThis.fetch(urlStr, replayInit);
+    const probeResponse = await tracedFetch(urlStr, replayInit);
 
     if (probeResponse.status !== 402) {
       return { response: probeResponse };
@@ -572,7 +573,7 @@ export class X402FetchClient {
     // ── 7. Encode PAYMENT header and retry ────────────────────────────────────
     const paymentHeaders = this.httpClient.encodePaymentSignatureHeader(paymentPayload);
 
-    const paidResponse = await globalThis.fetch(urlStr, {
+    const paidResponse = await tracedFetch(urlStr, {
       ...replayInit,
       headers: {
         ...(replayInit?.headers as Record<string, string> | undefined),

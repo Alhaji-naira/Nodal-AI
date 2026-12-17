@@ -507,3 +507,4 @@ jobs:
       - run: npm run eval:offline
       - run: npm run test:ai-safety
       - run: npm run tools:schema:check
+      - run: npm run tools:docs:check

@@ -68,6 +68,7 @@ export default defineConfig({
             { text: 'Architecture', link: '/guide/architecture' },
             { text: 'Agent Configuration', link: '/guide/agent-config' },
             { text: 'Tools System', link: '/guide/tools' },
+            { text: 'Task Type Reference', link: '/guide/task-types/' },
             { text: 'MCP Server', link: '/guide/mcp' }
           ]
         },

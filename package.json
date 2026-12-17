@@ -90,7 +90,9 @@
     "docs:preview": "npx vitepress preview docs",
     "eval:offline": "npx tsx tests/evals/runner.ts",
     "tools:schema": "npx ts-node backend/ai/toolSchemas.ts",
-    "tools:schema:check": "npx ts-node backend/ai/toolSchemas.ts --check"
+    "tools:schema:check": "npx ts-node backend/ai/toolSchemas.ts --check",
+    "tools:docs": "npx ts-node backend/ai/toolDocs.ts",
+    "tools:docs:check": "npx ts-node backend/ai/toolDocs.ts --check"
   },
   "lint-staged": {
     "backend/**/*.ts": [

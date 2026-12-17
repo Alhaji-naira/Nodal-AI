@@ -143,6 +143,18 @@ function generateStorageChangeEventId(change: StorageChangeEvent): string {
 }
 
 /**
+ * Record in the audit log that `trigger` fired for `eventId` and is about to
+ * run its task (#1022).
+ */
+function auditTriggerFired(triggerId: string, trigger: Trigger, eventId: string): void {
+  recordAuditDecision('trigger_fired', `trigger:${triggerId}`, {
+    taskType: trigger.task.type,
+    ...(trigger.task.correlationId ? { correlationId: trigger.task.correlationId } : {}),
+    detail: JSON.stringify({ triggerId, source: trigger.source, eventId }),
+  });
+}
+
+/**
  * Record that a trigger fired for an event (dedupe).
  * Returns true if this is a new event (trigger should fire), false if already fired.
  * Prunes old records when the threshold is reached to prevent unbounded growth.

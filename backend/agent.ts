@@ -47,6 +47,7 @@ import { logger } from './utils/logger';
 import {
   saveResult,
   appendAuditEntry,
+  recordAuditDecision,
   type AuditEntry,
   savePendingApproval,
   getPendingApproval,
@@ -1411,6 +1412,12 @@ export class PayFiAgent extends EventEmitter<AgentEvents> {
     if (!decideApproval(id, 'approved', Date.now(), decidedBy)) {
       return { approval: getPendingApproval(id) ?? approval };
     }
+    recordAuditDecision('approval_decided', decidedBy, {
+      taskType: approval.taskType,
+      ...(approval.correlationId ? { correlationId: approval.correlationId } : {}),
+      amount: approval.amount,
+      detail: JSON.stringify({ approvalId: id, decision: 'approved' }),
+    });
 
     log.warn(
       { approvalId: id, taskType: approval.taskType, decidedBy },
@@ -1439,8 +1446,15 @@ export class PayFiAgent extends EventEmitter<AgentEvents> {
   deny(id: string, approver: string | null = null): PendingApproval | null {
     this.expireApprovals();
     if (!getPendingApproval(id)) return null;
+    const pending = getPendingApproval(id);
     if (decideApproval(id, 'denied', Date.now(), approver ?? 'admin')) {
       this.releaseApprovalReservation(id);
+      recordAuditDecision('approval_decided', approver ?? 'admin', {
+        taskType: pending?.taskType ?? 'unknown',
+        ...(pending?.correlationId ? { correlationId: pending.correlationId } : {}),
+        ...(pending ? { amount: pending.amount } : {}),
+        detail: JSON.stringify({ approvalId: id, decision: 'denied' }),
+      });
       log.warn({ approvalId: id, deniedBy: approver ?? 'admin' }, 'Pending approval denied');
     }
     return getPendingApproval(id) ?? null;
